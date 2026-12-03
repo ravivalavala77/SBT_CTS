@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Bus Tracking</title>
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <header class="main-header">
+      <h1>🚌 Live Bus Tracking</h1>
+
+      <p>
+        {{ bus["bus_number"] }} — {{ bus["start_location"] }} → {{
+        bus["destination"] }}
+      </p>
+    </header>
+
+    <main class="tracking-page">
+      <div class="top-bar">
+        <a href="{{ back_url }}" class="back-button"> ← Back </a>
+
+        <div>
+          <strong> Bus {{ bus["bus_number"] }} </strong>
+
+          <span
+            id="trackingBusStatus"
+            class="{% if bus['status']|lower == 'running' %}status-running{% else %}status-stopped{% endif %}"
+          >
+            ● {{ bus['status'] or 'Unknown' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="tracking-grid">
+        <!-- =================================================
+             MAP
+        ================================================== -->
+
+        <section class="map-card">
+          <div class="map-scroll-container">
+            <div id="map"></div>
+          </div>
+        </section>
+
+        <!-- =================================================
+             DETAILS
+        ================================================== -->
+
+        <section class="details-card">
+          <h2>🚌 Bus Details</h2>
+
+          <div class="detail-row">
+            <span> Bus Number </span>
+
+            <strong id="busNumber"> {{ bus["bus_number"] }} </strong>
+          </div>
+
+          <div class="detail-row">
+            <span> Bus Type </span>
+
+            <strong>
+              {% if bus["bus_type"] == "Special" %} Special Bus {% else %} {{
+              bus["bus_type"] }} {% endif %}
+            </strong>
+          </div>
+
+          <div class="detail-row">
+            <span> 📍 Current Location </span>
+
+            <strong id="currentLocation"> Loading... </strong>
+          </div>
+
+          <div class="detail-row">
+            <span> 🛑 Next Stop </span>
+
+            <strong id="nextStop"> Loading... </strong>
+          </div>
+
+          <div class="detail-row">
+            <span> ⏱️ Next Stop Arrival </span>
+
+            <strong id="nextStopArrival"> Loading... </strong>
+          </div>
+
+          <div class="detail-row">
+            <span> ⏱️ Estimated Arrival </span>
+
+            <strong id="estimatedArrival"> Loading... </strong>
+          </div>
+
+          <!-- CROWD -->
+
+          <div class="crowd-card">
+            <h2>👥 LIVE CROWD LEVEL</h2>
+
+            <div id="crowdLevel" class="crowd-level medium">MEDIUM</div>
+
+            <div class="passenger-count">
+              <span> Current Passengers </span>
+
+              <strong id="passengerCount"> 20 </strong>
+            </div>
+
+            <div class="chart-container">
+              <canvas id="crowdChart"> </canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =====================================================
+         BUS STOPS
+    ====================================================== -->
+
+      <section class="route-card">
+        <h2>🛣️ Bus Stops</h2>
+
+        <div id="stopList">
+          {% for stop in stops %}
+
+          <div class="stop-item">
+            <span class="stop-number"> {{ loop.index }} </span>
+
+            <span> {{ stop["stop_name"] }} </span>
+          </div>
+
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+      const BUS_ID = "{{ bus.id }}";
+    </script>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>

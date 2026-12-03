@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="main-header">
+    <h1>🚌 Admin Dashboard</h1>
+    <p>SMART BUS & CROWD TRACKING SYSTEM</p>
+</header>
+
+<div class="admin-layout">
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+            <h2>Admin Panel</h2>
+            <p>Bus Management System</p>
+        </div>
+
+        <!-- Dashboard -->
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="side-link {% if request.path == url_for('admin_dashboard') %}active{% endif %}">
+            📊 Dashboard
+        </a>
+
+        <!-- Add Bus -->
+        <a href="{{ url_for('add_bus') }}"
+           class="side-link {% if request.path == url_for('add_bus') or request.path.startswith('/admin/edit_bus/') %}active{% endif %}">
+            ➕ Add Bus
+        </a>
+
+        <!-- Buses -->
+        <a href="{{ url_for('admin_buses') }}"
+           class="side-link {% if request.path == url_for('admin_buses') or request.path.startswith('/admin/edit_bus/') %}active{% endif %}">
+            🚌 Buses
+        </a>
+
+        <!-- Routes -->
+        <a href="{{ url_for('admin_routes') }}"
+           class="side-link {% if request.path == url_for('admin_routes') %}active{% endif %}">
+            🛣️ Routes
+        </a>
+
+        <!-- Stops -->
+        <a href="{{ url_for('admin_stops') }}"
+           class="side-link {% if request.path == url_for('admin_stops') %}active{% endif %}">
+            📍 Stops
+        </a>
+
+        <!-- Users -->
+        <a href="{{ url_for('admin_users') }}"
+           class="side-link {% if request.path == url_for('admin_users') %}active{% endif %}">
+            👥 Users
+        </a>
+
+        <!-- Customer Reports -->
+        <a href="{{ url_for('admin_reports') }}"
+           class="side-link {% if request.path == url_for('admin_reports') %}active{% endif %}">
+            📝 Customer Reports
+        </a>
+
+        <!-- Reports & Analytics -->
+        <a href="{{ url_for('admin_analytics') }}"
+           class="side-link {% if request.path == url_for('admin_analytics') %}active{% endif %}">
+            📈 Reports &amp; Analytics
+        </a>
+
+        <!-- User Activity Logs -->
+        <a href="{{ url_for('admin_activity_logs') }}"
+           class="side-link {% if request.path == url_for('admin_activity_logs') %}active{% endif %}">
+            🕒 User Activity Logs
+        </a>
+
+        <!-- Notifications -->
+        <a href="{{ url_for('admin_notifications') }}"
+           class="side-link {% if request.path == url_for('admin_notifications') %}active{% endif %}">
+            🔔 Notifications
+        </a>
+
+        <!-- Profile -->
+        <a href="{{ url_for('admin_profile') }}"
+           class="side-link {% if request.path == url_for('admin_profile') %}active{% endif %}">
+            👤 Profile
+        </a>
+
+        <!-- Logout -->
+        <a href="{{ url_for('admin_logout') }}"
+           class="side-link side-logout">
+            🚪 Logout
+        </a>
+
+    </aside>
+
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="admin-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-message-list" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+
+        <!-- ==================== DASHBOARD ==================== -->
+        {% if request.path == url_for('admin_dashboard') %}
+
+        <section id="dashboard"
+                 class="admin-section">
+
+            <div class="admin-heading">
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p>Monitor and manage your local bus system</p>
+                </div>
+            </div>
+
+
+            <!-- SUMMARY CARDS -->
+            <div class="summary-grid">
+
+                <a href="{{ url_for('admin_buses') }}" class="summary-card summary-card-link">
+                    <div class="label">Total Buses</div>
+                    <div class="value">{{ total_buses }}</div>
+                </a>
+
+                <a href="{{ url_for('admin_routes') }}" class="summary-card summary-card-link">
+                    <div class="label">Total Routes</div>
+                    <div class="value">{{ total_routes }}</div>
+                </a>
+
+                <a href="{{ url_for('admin_stops') }}" class="summary-card summary-card-link">
+                    <div class="label">Total Stops</div>
+                    <div class="value">{{ total_stops }}</div>
+                </a>
+
+                <a href="{{ url_for('admin_users') }}" class="summary-card summary-card-link">
+                    <div class="label">Total Users</div>
+                    <div class="value">{{ total_users }}</div>
+                </a>
+
+            </div>
+        </section>
+
+
+        <!-- ==================== LIVE BUSES ==================== -->
+        <section class="admin-section">
+
+            <div class="dashboard-card">
+
+                <h2>🚌 Live Buses Overview</h2>
+
+                {% if live_buses %}
+
+                <div style="overflow-x:auto;">
+
+                    <table class="live-table">
+
+                        <thead>
+                            <tr>
+                                <th>Bus No</th>
+                                <th>Route</th>
+                                <th>Status</th>
+                                <th>Crowd</th>
+                                <th>Last Updated</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        {% for bus in live_buses %}
+
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    {{ bus["bus_number"] }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ bus["start_location"] }}
+                                →
+                                {{ bus["destination"] }}
+                            </td>
+
+                            <td>
+                                <span class="status">
+                                    {{ bus["status"] }}
+                                </span>
+                            </td>
+
+                            <td class="crowd">
+                                {{ bus["crowd_level"] or "Medium" }}
+                                ({{ bus["passenger_count"] or 0 }})
+                            </td>
+
+                            <td>
+                                Live
+                            </td>
+
+                            <td>
+                                <a href="{{ url_for('tracking', bus_id=bus['id'], from='dashboard') }}"
+                                   class="view-button">
+                                    View
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                    <div class="empty">
+                        No buses available.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+
+        <!-- ==================== ADD / EDIT BUS ==================== -->
+        {% if request.path == url_for('add_bus') or request.path.startswith('/admin/edit_bus/') %}
+
+        <section id="busManagement"
+                 class="admin-section bus-management"
+                 style="display:block;"
+                 data-edit-mode="{% if edit_bus %}true{% else %}false{% endif %}">
+
+            <div class="dashboard-card admin-card">
+
+                {% if edit_bus %}
+
+                    <h2>✏️ Edit Bus</h2>
+
+                    <form method="POST"
+                          action="{{ url_for('edit_bus', bus_id=edit_bus['id']) }}"
+                          >
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                {% else %}
+
+                    <h2>➕ Add New Bus</h2>
+
+                    <form method="POST"
+                          action="{{ url_for('add_bus') }}"
+                          >
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                {% endif %}
+
+
+                    <div class="admin-grid">
+
+                        <!-- BUS NUMBER -->
+                        <div>
+
+                            <label>Bus Number</label>
+
+                            <input type="text"
+                                   name="bus_number"
+                                   minlength="2" maxlength="20" pattern="[A-Za-z0-9-]{2,20}"
+                                   placeholder="Example: AP2573"
+                                   value="{{ edit_bus['bus_number'] if edit_bus else '' }}"
+                                   required>
+
+                        </div>
+
+
+                        <!-- BUS TYPE -->
+                        <div>
+
+                            <label>Bus Type</label>
+
+                            {% set selected_type =
+                                edit_bus['bus_type'] if edit_bus else '' %}
+
+                            <select name="bus_type" required>
+
+                                <option value="">
+                                    Select Bus Type
+                                </option>
+
+                                <option value="Ultra Pallevelugu"
+                                    {% if selected_type == "Ultra Pallevelugu" %}
+                                        selected
+                                    {% endif %}>
+                                    Ultra Pallevelugu
+                                </option>
+
+                                <option value="Pallevelugu"
+                                    {% if selected_type == "Pallevelugu" %}
+                                        selected
+                                    {% endif %}>
+                                    Pallevelugu
+                                </option>
+
+                                <option value="Express"
+                                    {% if selected_type == "Express" %}
+                                        selected
+                                    {% endif %}>
+                                    Express
+                                </option>
+
+                                <option value="Special bus"
+                                    {% if selected_type == "Special bus" %}
+                                        selected
+                                    {% endif %}>
+                                    Special Bus
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- STARTING LOCATION -->
+                        <div>
+
+                            <label>Starting Location</label>
+
+                            <input type="text"
+                                   name="start_location"
+                                   placeholder="Example: Mori"
+                                   value="{{ edit_bus['start_location'] if edit_bus else '' }}"
+                                   required>
+
+                        </div>
+
+
+                        <!-- DESTINATION -->
+                        <div>
+
+                            <label>Destination</label>
+
+                            <input type="text"
+                                   name="destination"
+                                   placeholder="Example: Narsapur"
+                                   value="{{ edit_bus['destination'] if edit_bus else '' }}"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- BUS STOPS -->
+                    <h3>🛑 Add Bus Stops</h3>
+
+                    <p class="stop-help">
+                        Add only the stops you need.
+                        You can delete unwanted stops.
+                    </p>
+
+
+                    <div id="stopInputs">
+
+                        {% if edit_bus and edit_stops %}
+
+                            {% for stop in edit_stops %}
+
+                            <div class="stop-form-row">
+
+                                <input type="text"
+                                       placeholder="Enter Bus Stop Name"
+                                       class="stop-name"
+                                       maxlength="100"
+                                       value="{{ stop['stop_name'] }}"
+                                       required>
+
+                                <button type="button"
+                                        class="location-button"
+                                        onclick="searchStop(this)">
+                                    🔍 Search
+                                </button>
+
+                                <input type="number"
+                                       min="-90" max="90" step="any"
+                                       placeholder="Latitude"
+                                       class="stop-lat"
+                                       value="{{ stop['latitude'] }}"
+                                       readonly
+                                       required>
+
+                                <input type="number"
+                                       min="-180" max="180" step="any"
+                                       placeholder="Longitude"
+                                       class="stop-lng"
+                                       value="{{ stop['longitude'] }}"
+                                       readonly
+                                       required>
+
+                                <button type="button"
+                                        class="stop-delete-button"
+                                        onclick="deleteStopRow(this)">
+                                    🗑️ Delete
+                                </button>
+
+                                <div class="location-status">
+                                    ✅ Location added
+                                </div>
+
+                            </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="stop-form-row">
+
+                                <input type="text"
+                                       placeholder="Enter Bus Stop Name"
+                                       class="stop-name"
+                                       maxlength="100"
+                                       required>
+
+                                <button type="button"
+                                        class="location-button"
+                                        onclick="searchStop(this)">
+                                    🔍 Search
+                                </button>
+
+                                <input type="number"
+                                       min="-90" max="90" step="any"
+                                       placeholder="Latitude"
+                                       class="stop-lat"
+                                       readonly
+                                       required>
+
+                                <input type="number"
+                                       min="-180" max="180" step="any"
+                                       placeholder="Longitude"
+                                       class="stop-lng"
+                                       readonly
+                                       required>
+
+                                <button type="button"
+                                        class="stop-delete-button"
+                                        onclick="deleteStopRow(this)">
+                                    🗑️ Delete
+                                </button>
+
+                                <div class="location-status">
+                                    Enter stop name and search
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <button type="button"
+                            class="secondary-button"
+                            onclick="addStopInput()">
+                        + Add Another Stop
+                    </button>
+
+
+                    <input type="hidden"
+                           name="stops"
+                           id="stopsData">
+
+
+                    <div style="margin-top:18px;">
+
+                        {% if edit_bus %}
+
+                            <button type="submit"
+                                    class="primary-button admin-submit">
+                                💾 Update Bus &amp; Route
+                            </button>
+
+                            <a href="{{ url_for('admin_dashboard') }}"
+                               class="cancel-edit-button">
+                                Cancel Edit
+                            </a>
+
+                        {% else %}
+
+                            <button type="submit"
+                                    class="primary-button admin-submit">
+                                💾 Add Bus &amp; Route
+                            </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+
+        <!-- ==================== BUSES ==================== -->
+        {% if request.path == url_for('admin_buses') %}
+
+        <section id="buses"
+                 class="admin-section">
+
+            <div class="dashboard-card">
+
+                <h2>🚌 Buses</h2>
+
+                {% if buses %}
+
+                <div class="bus-table">
+
+                    {% for bus in buses %}
+
+                    <div class="admin-bus-row">
+
+                        <div>
+
+                            <strong>
+                                Bus {{ bus["bus_number"] }}
+                            </strong>
+
+                            <p>
+                                {{ bus["start_location"] }}
+                                →
+                                {{ bus["destination"] }}
+                            </p>
+
+                            <span class="bus-type-badge">
+                                {{ bus["bus_type"] }}
+                            </span>
+
+                        </div>
+
+
+                        <div class="admin-actions">
+
+                            <a href="{{ url_for('tracking', bus_id=bus['id'], from='buses') }}"
+                               class="view-button">
+                                👁️ View
+                            </a>
+
+                            <a href="{{ url_for('edit_bus', bus_id=bus['id']) }}"
+                               class="edit-button">
+                                ✏️ Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_bus', bus_id=bus['id']) }}"
+                                  onsubmit="return confirm('Delete this bus and all its stops?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="delete-button">
+                                    🗑️ Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                    <div class="empty">
+                        No buses added yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        {% endif %}
+                <!-- ==================== ROUTES ==================== -->
+        {% if request.path == url_for('admin_routes') %}
+
+        <section id="routes"
+                 class="admin-section">
+
+            <div class="dashboard-card">
+
+                <h2>🛣️ Routes</h2>
+
+                {% if routes %}
+
+                <div class="module-grid">
+
+                    {% for bus in routes %}
+
+                    <div class="module-card">
+
+                        <h3>
+                            {{ bus["bus_number"] }}
+                        </h3>
+
+                        <p>
+                            <strong>Start:</strong>
+                            {{ bus["start_location"] }}
+                        </p>
+
+                        <p>
+                            <strong>Destination:</strong>
+                            {{ bus["destination"] }}
+                        </p>
+
+                        <p>
+                            <strong>Bus Type:</strong>
+                            {{ bus["bus_type"] }}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+                            {{ bus["status"] }}
+                        </p>
+
+                        <a href="{{ url_for('tracking', bus_id=bus['id'], from='routes') }}"
+                           class="view-button">
+                            View Route
+                        </a>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                    <div class="empty">
+                        No routes available.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+
+        <!-- ==================== STOPS ==================== -->
+        {% if request.path == url_for('admin_stops') %}
+
+        <section id="stops"
+                 class="admin-section">
+
+            <div class="dashboard-card">
+
+                <h2>📍 Stops</h2>
+
+                {% if stops %}
+
+                    <div class="admin-table-wrap">
+
+                        <table class="admin-data-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Bus No</th>
+                                    <th>Stop Name</th>
+                                    <th>Latitude</th>
+                                    <th>Longitude</th>
+                                    <th>Stop Order</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                            {% for stop in stops %}
+
+                                <tr>
+
+                                    <td>
+                                        <strong>
+                                            {{ stop["bus_number"] or "-" }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        {{ stop["stop_name"] }}
+                                    </td>
+
+                                    <td>
+                                        {{ stop["latitude"] }}
+                                    </td>
+
+                                    <td>
+                                        {{ stop["longitude"] }}
+                                    </td>
+
+                                    <td>
+                                        {{ stop["stop_order"] }}
+                                    </td>
+
+                                    <td>
+                                        <form method="POST"
+                                              action="{{ url_for('delete_stop', stop_id=stop['id']) }}"
+                                              onsubmit="return confirm('Delete this stop?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-danger">Delete</button>
+                                        </form>
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty">
+                        No stops available.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+
+        <!-- ==================== USERS ==================== -->
+        {% if request.path == url_for('admin_users') %}
+
+        <section id="users"
+                 class="admin-section">
+
+            <div class="dashboard-card">
+
+                <h2>👥 Users</h2>
+
+                {% if users %}
+
+                <div class="admin-table-wrap">
+
+                    <table class="admin-data-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        {% for user in users %}
+
+                            <tr>
+
+                                <td>
+                                    {{ user["id"] }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ user["username"] }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ user["email"] }}
+                                </td>
+
+                                <td>
+                                    <div class="user-management-actions">
+                                        <form method="POST" action="{{ url_for('update_user_role', user_id=user['id']) }}" class="role-change-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <select name="role" aria-label="Role for {{ user['username'] }}">
+                                                <option value="user" {% if user['role'] == 'user' %}selected{% endif %}>user</option>
+                                                <option value="admin" {% if user['role'] == 'admin' %}selected{% endif %}>admin</option>
+                                            </select>
+                                            <button type="submit" class="view-button">Save</button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('delete_user', user_id=user['id']) }}" class="user-delete-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="delete-button" data-confirm-delete="Delete this user and their submitted reports from the database? This cannot be undone." {% if user['id'] == session.get('user_id') %}disabled title="You cannot delete your own account while signed in"{% endif %}>Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                    <div class="empty">
+                        No users registered yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+
+        <!-- ==================== CUSTOMER REPORTS ==================== -->
+        {% if request.path == url_for('admin_reports') %}
+
+        <section id="reports"
+                 class="admin-section">
+
+            <div class="dashboard-card">
+
+                <h2>📝 Customer Reports</h2>
+
+                {% if reports %}
+
+                <div class="admin-table-wrap">
+
+                    <table class="admin-data-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Report ID</th>
+                                <th>Customer</th>
+                                <th>Bus No</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        {% for report in reports %}
+
+                            <tr>
+
+                                <td>
+                                    {{ report["id"] }}
+                                </td>
+
+                                <td>
+                                    {{ report["username"] or "Unknown" }}
+                                </td>
+
+                                <td>
+                                    {{ report["bus_number"] or "-" }}
+                                </td>
+
+                                <td>
+                                    {{ report["report_type"] }}
+                                </td>
+
+                                <td>
+                                    {{ report["description"] }}
+                                </td>
+
+                                <td>
+                                    {{ report["created_at"] }}
+                                </td>
+
+                                <td>
+                                    <span class="report-status {{ report['status']|lower }}">
+                                        {{ report["status"] }}
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    {% if report["status"] != "Resolved" %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('resolve_report', report_id=report['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                class="edit-button">
+                                            Resolve
+                                        </button>
+
+                                    </form>
+
+                                    {% else %}
+
+                                        <span class="resolved-label">
+                                            ✓ Resolved
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                    <div class="empty">
+                        No customer reports yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+
+        <!-- ==================== ANALYTICS ==================== -->
+        {% if request.path == url_for('admin_analytics') %}
+
+        <section id="analytics"
+                 class="admin-section">
+
+            <div class="dashboard-card">
+
+                <h2>📈 Reports &amp; Analytics</h2>
+
+                <div class="module-grid">
+
+                    <a href="{{ url_for('admin_buses') }}" class="module-card module-card-link">
+
+                        <h3>Total Buses</h3>
+
+                        <p>
+                            {{ total_buses }}
+                            buses are currently registered.
+                        </p>
+
+                    </a>
+
+
+                    <a href="{{ url_for('admin_routes') }}" class="module-card module-card-link">
+
+                        <h3>Total Routes</h3>
+
+                        <p>
+                            {{ total_routes }}
+                            registered bus routes.
+                        </p>
+
+                    </a>
+
+
+                    <a href="{{ url_for('admin_stops') }}" class="module-card module-card-link">
+
+                        <h3>Total Stops</h3>
+
+                        <p>
+                            {{ total_stops }}
+                            bus stops are registered.
+                        </p>
+
+                    </a>
+
+
+                    <a href="{{ url_for('admin_users') }}" class="module-card module-card-link">
+
+                        <h3>Total Users</h3>
+
+                        <p>
+                            {{ total_users }}
+                            normal users are registered.
+                        </p>
+
+                    </a>
+
+
+                    <a href="{{ url_for('admin_reports') }}" class="module-card module-card-link">
+
+                        <h3>Total Reports</h3>
+
+                        <p>
+                            {{ total_reports }}
+                            customer reports received.
+                        </p>
+
+                    </a>
+
+
+                    <a href="{{ url_for('admin_reports', status='Resolved') }}" class="module-card module-card-link">
+
+                        <h3>Resolved Reports</h3>
+
+                        <p>
+                            {{ resolved_reports }}
+                            reports have been resolved.
+                        </p>
+
+                    </a>
+
+
+                    <a href="{{ url_for('admin_reports', status='Pending') }}" class="module-card module-card-link">
+
+                        <h3>Pending Reports</h3>
+
+                        <p>
+                            {{ pending_reports }}
+                            reports are still pending.
+                        </p>
+
+                    </a>
+
+
+                    <div class="module-card">
+
+                        <h3>System Usage</h3>
+
+                        <p>
+                            Dashboard analytics are available
+                            from the registered system data.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+
+        <!-- ==================== PROFILE ==================== -->
+        {% if request.path == url_for('admin_profile') %}
+
+        <section id="profile" class="admin-section">
+
+            <div class="dashboard-card admin-card">
+
+                <h2>👤 Admin Profile</h2>
+
+                <div class="admin-grid">
+
+                    <div>
+                        <h3>Admin Account</h3>
+                        <p>Current Username: <strong>{{ admin['username'] if admin else session.get('username', 'admin') }}</strong></p>
+                        <p>Current Email: <strong>{{ admin['email'] if admin else '' }}</strong></p>
+
+                        <form method="POST" action="{{ url_for('admin_update_profile') }}" class="admin-profile-edit-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label>New Username</label>
+                            <input type="text" name="new_username" placeholder="Leave blank to keep current username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_.-]{3,30}">
+                            <label>New Email</label>
+                            <input type="email" name="new_email" placeholder="Leave blank to keep current email" maxlength="254">
+                            <button type="submit" class="primary-button">Update Profile</button>
+                        </form>
+                    </div>
+
+                    <div>
+                        <h3>Admin Password</h3>
+
+                        <form method="POST" action="{{ url_for('admin_change_password') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label>Current Password</label>
+                            <input type="password" name="current_password" placeholder="Enter current password" required>
+
+                            <label>New Password</label>
+                            <input type="password" name="new_password" placeholder="Enter new password" required>
+
+                            <label>Confirm New Password</label>
+                            <input type="password" name="confirm_password" placeholder="Confirm new password" required>
+
+                            <button type="submit" class="primary-button">Update Password</button>
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- ==================== USER ACTIVITY LOGS ==================== -->
+        {% if request.path == url_for('admin_activity_logs') %}
+        <section id="activityLogs" class="admin-section">
+            <div class="dashboard-card">
+                <h2>🕒 User Activity Logs</h2>
+                <form method="GET" action="{{ url_for('admin_activity_logs') }}" class="activity-filter-form">
+                    <label>Username
+                        <input type="text" name="username" value="{{ request.args.get('username', '') }}" placeholder="Search username">
+                    </label>
+                    <label>Activity
+                        <select name="action">
+                            <option value="">All activities</option>
+                            {% for action_name in ['login','logout','page_view','bus_search','tracking_view','report_submit','report_resolve','role_change','username_change','password_change','bus_add','bus_edit','bus_delete','stop_delete'] %}
+                            <option value="{{ action_name }}" {% if request.args.get('action') == action_name %}selected{% endif %}>{{ action_name|replace('_',' ')|title }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Date
+                        <input type="date" name="date" value="{{ request.args.get('date', '') }}">
+                    </label>
+                    <button type="submit" class="primary-button">Filter</button>
+                    <a href="{{ url_for('admin_activity_logs') }}" class="view-button">Clear</a>
+                </form>
+                {% if activity_logs %}
+                <div class="admin-table-wrap">
+                    <table class="admin-data-table">
+                        <thead><tr><th>Username</th><th>Activity</th><th>Details</th><th>Date / Time</th></tr></thead>
+                        <tbody>
+                        {% for item in activity_logs %}
+                            <tr>
+                                <td>{{ item['username'] }}</td>
+                                <td>{{ item['action']|replace('_',' ')|title }}</td>
+                                <td>{{ item['details'] }}</td>
+                                <td>{{ item['created_at'] }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}<div class="empty">No activity logs match these filters.</div>{% endif %}
+                <p class="muted-note">Up to 500 newest events are shown. Passwords are never recorded in activity logs.</p>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- ==================== NOTIFICATIONS ==================== -->
+        {% if request.path == url_for('admin_notifications') %}
+
+        <section id="notifications"
+                 class="admin-section">
+
+            <div class="dashboard-card">
+
+                <h2>🔔 Notifications</h2>
+
+                {% if notifications %}
+
+                <div class="notification-list">
+
+                    {% for notification in notifications %}
+
+                    <div class="notification-item">
+
+                        <div class="notification-icon">
+                            🔔
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                {{ notification["title"] }}
+                            </strong>
+
+                            <p>
+                                {{ notification["message"] }}
+                            </p>
+
+                            <small>
+                                {{ notification["created_at"] }}
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                    <div class="empty">
+                        No notifications available.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+    </main>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

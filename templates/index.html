@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>SMART BUS & CROWD TRACKING SYSTEM</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <!-- =====================================================
+     HEADER
+====================================================== -->
+
+    <header class="main-header">
+      <div class="header-content">
+        <!-- CENTER TITLE -->
+
+        <div class="header-title">
+          <h1>🚌 SMART BUS & CROWD TRACKING SYSTEM</h1>
+
+          <span class="header-description">
+            Find your bus and track it live
+          </span>
+        </div>
+
+        <!-- RIGHT ACTIONS -->
+
+        <div class="header-actions">
+          <!-- NOTIFICATION -->
+
+          <button
+            type="button"
+            class="notification-button"
+            title="Notifications"
+          >
+            🔔
+
+            <span class="notification-dot"></span>
+          </button>
+
+          <!-- ACCOUNT -->
+
+          <div class="profile-area" id="profileArea">
+            <div class="profile-icon">👤</div>
+
+            <div class="profile-text">
+              <span> Welcome </span>
+
+              <strong> {{ session.get("username", "User") }} </strong>
+            </div>
+
+            <!-- PROFILE POPUP -->
+
+            <div class="profile-popup" id="profilePopup">
+              <div class="profile-popup-header">
+                <strong> {{ session.get("username", "User") }} </strong>
+
+                <span> User Account </span>
+              </div>
+
+              <button type="button" onclick="showProfileSection('profile')">
+                👤 Profile
+              </button>
+
+              <button type="button" onclick="showProfileSection('username')">
+                ✏️ Username
+              </button>
+
+              <button type="button" onclick="showProfileSection('password')">
+                🔒 Password
+              </button>
+
+              <button type="button" onclick="showProfileSection('reports')">
+                📝 Reports
+              </button>
+
+              <a href="{{ url_for('logout') }}" class="logout-popup">
+                🚪 Logout
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="user-dashboard">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div class="flash-message-list" aria-live="polite">
+        {% for category, message in messages %}
+        <div class="flash-message flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %}
+
+      <!-- =====================================================
+     WELCOME SECTION
+====================================================== -->
+
+      <section class="welcome-section">
+        <div class="welcome-content">
+          <span class="welcome-tag"> 🚌 SMART BUS TRACKING </span>
+
+          <h2>Welcome Back, {{ session.get("username", "User") }}!</h2>
+
+          <p>
+            Track buses in real-time and find live crowd information for a
+            comfortable journey.
+          </p>
+        </div>
+      </section>
+
+      <!-- =====================================================
+     PROFILE SECTION
+====================================================== -->
+
+      <section id="profileSection" class="profile-form-section">
+        <h3>👤 Profile</h3>
+
+        <p>Your current user account information.</p>
+
+        <div class="form-field">
+          <label> Username </label>
+
+          <input
+            type="text"
+            value="{{ user_account['username'] if user_account else session.get('username', 'User') }}"
+            readonly
+          />
+        </div>
+
+        <div class="form-field">
+          <label>Email</label>
+          <input
+            type="email"
+            value="{{ user_account['email'] if user_account else '' }}"
+            readonly
+          />
+        </div>
+
+        <div class="profile-form-buttons">
+          <button
+            type="button"
+            class="profile-cancel-button"
+            onclick="hideProfileSections()"
+          >
+            Close
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================================
+     CHANGE USERNAME
+====================================================== -->
+
+      <section id="usernameSection" class="profile-form-section">
+        <h3>✏️ Edit Username &amp; Email</h3>
+
+        <p>Update either your username, your email address, or both.</p>
+
+        <form action="{{ url_for('update_profile') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          <div class="form-field">
+            <label>Current Username</label>
+            <input
+              type="text"
+              value="{{ user_account['username'] if user_account else session.get('username', 'User') }}"
+              readonly
+            />
+          </div>
+
+          <div class="form-field">
+            <label>New Username</label>
+            <input
+              type="text"
+              name="new_username"
+              placeholder="Leave blank to keep current username"
+              minlength="3"
+              maxlength="30"
+              pattern="[A-Za-z0-9_.-]{3,30}"
+            />
+          </div>
+
+          <div class="form-field">
+            <label>Current Email</label>
+            <input
+              type="email"
+              value="{{ user_account['email'] if user_account else '' }}"
+              readonly
+            />
+          </div>
+
+          <div class="form-field">
+            <label>New Email</label>
+            <input
+              type="email"
+              name="new_email"
+              placeholder="Leave blank to keep current email"
+              maxlength="254"
+            />
+          </div>
+
+          <div class="profile-form-buttons">
+            <button type="submit" class="profile-save-button">
+              Update Profile
+            </button>
+
+            <button
+              type="button"
+              class="profile-cancel-button"
+              onclick="hideProfileSections()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- =====================================================
+     CHANGE PASSWORD
+====================================================== -->
+
+      <section id="passwordSection" class="profile-form-section">
+        <h3>🔒 Change Password</h3>
+
+        <p>Update your account password.</p>
+
+        <form action="{{ url_for('change_password') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          <div class="form-field">
+            <label> Current Password </label>
+
+            <input
+              type="password"
+              name="current_password"
+              placeholder="Enter current password"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label> New Password </label>
+
+            <input
+              type="password"
+              name="new_password"
+              placeholder="Enter new password"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label> Confirm New Password </label>
+
+            <input
+              type="password"
+              name="confirm_password"
+              placeholder="Confirm new password"
+              required
+            />
+          </div>
+
+          <div class="profile-form-buttons">
+            <button type="submit" class="profile-save-button">
+              Change Password
+            </button>
+
+            <button
+              type="button"
+              class="profile-cancel-button"
+              onclick="hideProfileSections()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- =====================================================
+     CUSTOMER REPORT
+====================================================== -->
+
+      <section id="reportsSection" class="profile-form-section">
+        <h3>📝 Customer Report</h3>
+
+        <p>Submit a report or problem to the administrator.</p>
+
+        <form action="{{ url_for('submit_report') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="form-field">
+            <label> Bus Number </label>
+            <input
+              type="text"
+              name="bus_number"
+              placeholder="Enter bus number"
+              required
+            />
+          </div>
+          <div class="form-field">
+            <label> Report Type </label>
+
+            <select name="report_type" required>
+              <option value="">Select Report Type</option>
+
+              <option value="Bus Issue">Bus Issue</option>
+
+              <option value="Route Issue">Route Issue</option>
+
+              <option value="Crowd Information">Crowd Information</option>
+
+              <option value="Tracking Issue">Tracking Issue</option>
+
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label> Description </label>
+
+            <textarea
+              name="description"
+              placeholder="Describe your problem or report..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="profile-form-buttons">
+            <button type="submit" class="profile-save-button">
+              Submit Report
+            </button>
+
+            <button
+              type="button"
+              class="profile-cancel-button"
+              onclick="hideProfileSections()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- =====================================================
+     MAIN BUS AREA
+     FIND BUS LEFT + AVAILABLE BUSES RIGHT
+====================================================== -->
+
+      <section class="bus-dashboard-section">
+        <!-- =================================================
+         FIND YOUR BUS
+    ================================================== -->
+
+        <div class="find-bus-section">
+          <div class="section-heading">
+            <h2>🔎 Find Your Bus</h2>
+
+            <p>Enter your starting location and destination.</p>
+          </div>
+
+          <div class="search-card">
+            <div class="field">
+              <label> 📍 Starting Location </label>
+
+              <input
+                type="text"
+                id="fromLocation"
+                list="locations"
+                placeholder="Enter starting location"
+              />
+            </div>
+
+            <div class="field">
+              <label> 🏁 Destination </label>
+
+              <input
+                type="text"
+                id="toLocation"
+                list="locations"
+                placeholder="Enter destination"
+              />
+            </div>
+
+            <datalist id="locations"></datalist>
+
+            <button type="button" class="primary-button" onclick="findBus()">
+              🔎 Find Bus
+            </button>
+
+            <p id="searchMessage" class="error-message"></p>
+          </div>
+        </div>
+
+        <!-- =================================================
+         AVAILABLE BUSES
+    ================================================== -->
+
+        <div class="available-buses-section">
+          <div class="section-heading">
+            <div class="available-title-row">
+              <h2>
+                🚌 Available Buses
+                <span id="availableBusCount" class="available-bus-count"></span>
+              </h2>
+              <div class="available-bus-tools">
+                <input
+                  type="search"
+                  id="availableBusSearch"
+                  class="available-bus-search"
+                  placeholder="Search bus number..."
+                  aria-label="Search available buses by bus number"
+                  autocomplete="off"
+                />
+                <button
+                  type="button"
+                  id="viewAllBusesButton"
+                  class="view-all-button"
+                  onclick="toggleAvailableBuses()"
+                >
+                  View All
+                </button>
+              </div>
+            </div>
+
+            <p>Buses currently available in the system.</p>
+          </div>
+
+          <div id="availableBuses" class="available-buses-grid">
+            <div class="loading-card">🚌 Loading available buses...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+     HOW IT WORKS
+====================================================== -->
+
+      <section class="how-it-works-section">
+        <div class="section-heading">
+          <h2>⚙️ How It Works</h2>
+
+          <p>Find and track your bus in a few simple steps.</p>
+        </div>
+
+        <div class="steps-container">
+          <!-- STEP 01 -->
+
+          <div class="step-card">
+            <div class="step-icon">📍</div>
+
+            <div class="step-number">01</div>
+
+            <h3>Enter Location</h3>
+
+            <p>Enter your starting location and destination.</p>
+          </div>
+
+          <div class="step-arrow">→</div>
+
+          <!-- STEP 02 -->
+
+          <div class="step-card">
+            <div class="step-icon">🔎</div>
+
+            <div class="step-number">02</div>
+
+            <h3>Find Your Bus</h3>
+
+            <p>Search for a bus matching your route.</p>
+          </div>
+
+          <div class="step-arrow">→</div>
+
+          <!-- STEP 03 -->
+
+          <div class="step-card">
+            <div class="step-icon">🚌</div>
+
+            <div class="step-number">03</div>
+
+            <h3>Track Bus Live</h3>
+
+            <p>View the bus location and route on the map.</p>
+          </div>
+
+          <div class="step-arrow">→</div>
+
+          <!-- STEP 04 -->
+
+          <div class="step-card">
+            <div class="step-icon">👥</div>
+
+            <div class="step-number">04</div>
+
+            <h3>Check Crowd Level</h3>
+
+            <p>View crowd information while tracking.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+     FOOTER
+====================================================== -->
+
+      <footer class="dashboard-footer">
+        <div class="footer-content">
+          <p>
+            🚌 Automated Local Bus Tracking System & Live Crowd Tracking System
+          </p>
+
+          <span> Smart • Simple • Real-Time </span>
+        </div>
+      </footer>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>
